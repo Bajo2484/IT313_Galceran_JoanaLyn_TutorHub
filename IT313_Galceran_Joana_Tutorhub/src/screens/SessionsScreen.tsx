@@ -348,7 +348,7 @@ const styles = StyleSheet.create({
   },
 
   clearText: {
-    color: "#BE185D",
+    color: "#f31571",
     fontSize: 13,
     fontWeight: "bold",
     paddingLeft: 8,

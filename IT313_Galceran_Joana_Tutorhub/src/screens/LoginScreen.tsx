@@ -364,18 +364,18 @@ const styles = StyleSheet.create({
 
   registerText: {
     fontSize: 13,
-    color: "#927C88",
+    color: "#c05490",
   },
 
   registerLink: {
     fontSize: 13,
     fontWeight: "800",
-    color: "#BE185D",
+    color: "#881b48",
   },
 
   footer: {
     textAlign: "center",
-    color: "#B08A9D",
+    color: "#d4b4c4",
     fontSize: 11,
     marginTop: 24,
   },

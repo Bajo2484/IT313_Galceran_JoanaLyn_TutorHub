@@ -389,7 +389,7 @@ const styles = StyleSheet.create({
   },
 
   sessionCount: {
-    color: "#777777",
+    color: "#8d8888",
     fontSize: 12,
     marginHorizontal: 16,
     marginTop: 4,
@@ -401,7 +401,7 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "#BE185D",
+    backgroundColor: "#e40260",
     marginHorizontal: 16,
     marginTop: 16,
     padding: 13,
@@ -419,7 +419,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginTop: 20,
     marginHorizontal: 20,
-    color: "#777777",
+    color: "#949393",
     fontSize: 14,
   },
 
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
 
   error: {
     textAlign: "center",
-    color: "#DC2626",
+    color: "#ff0202",
     fontWeight: "bold",
   },
 });

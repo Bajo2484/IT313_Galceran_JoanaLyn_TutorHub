@@ -289,7 +289,7 @@ export default function SessionDetailsScreen({
       <View style={styles.center}>
         <ActivityIndicator
           size="large"
-          color="#BE185D"
+          color="#b11c5a"
         />
 
         <Text style={styles.description}>
@@ -466,7 +466,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-    backgroundColor: "#FDF2F8",
+    backgroundColor: "#ffe6f4",
   },
 
   banner: {
@@ -486,7 +486,7 @@ const styles = StyleSheet.create({
   subject: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#831843",
+    color: "#ac155181",
     marginBottom: 6,
   },
 

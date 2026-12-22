@@ -40,7 +40,7 @@ export default function RootNavigator() {
       <View style={styles.loading}>
         <ActivityIndicator
           size="large"
-          color="#BE185D"
+          color="#ee0063"
         />
       </View>
     );

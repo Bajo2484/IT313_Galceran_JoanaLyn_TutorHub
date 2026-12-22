@@ -1,7 +1,7 @@
+
 import { useState } from "react";
 import { useNavigation } from "@react-navigation/native";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
-import type { RootStackParamList } from "../RootNavigator";
 
 import {
   ActivityIndicator,
@@ -19,6 +19,7 @@ import {
 
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../context/AuthContext";
+import type { RootStackParamList } from "../RootNavigator";
 
 export default function LoginScreen() {
   const navigation =
@@ -32,9 +33,7 @@ export default function LoginScreen() {
   const [showPassword, setShowPassword] = useState(false);
 
   async function handleLogin() {
-    if (loading) {
-      return;
-    }
+    if (loading) return;
 
     if (!email.trim() || !password) {
       Alert.alert(
@@ -56,11 +55,7 @@ export default function LoginScreen() {
 
     try {
       setLoading(true);
-
-      await signInUser(
-        email.trim(),
-        password
-      );
+      await signInUser(email.trim(), password);
     } catch (error) {
       const message =
         error instanceof Error
@@ -80,11 +75,7 @@ export default function LoginScreen() {
   return (
     <KeyboardAvoidingView
       style={styles.container}
-      behavior={
-        Platform.OS === "ios"
-          ? "padding"
-          : undefined
-      }
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
       <ScrollView
         contentContainerStyle={styles.content}
@@ -99,31 +90,34 @@ export default function LoginScreen() {
             accessibilityLabel="TutorHub logo"
           />
 
-          <Text style={styles.title}>
-            TutorHub
-          </Text>
+          <Text style={styles.title}>TutorHub</Text>
 
-          <Text style={styles.subtitle}>
-            Welcome back!
+          <Text style={styles.tagline}>
+            Learn together. Grow together.
           </Text>
         </View>
 
-        <View style={styles.formContainer}>
-          <Text style={styles.label}>
-            Email Address
-          </Text>
+        <View style={styles.formCard}>
+          <View style={styles.welcomeContainer}>
+            <Text style={styles.welcomeTitle}>Welcome Back!</Text>
+            <Text style={styles.welcomeSubtitle}>
+              Login to continue your learning journey.
+            </Text>
+          </View>
+
+          <Text style={styles.label}>Email Address</Text>
 
           <View style={styles.inputContainer}>
             <Ionicons
               name="mail-outline"
-              size={21}
+              size={20}
               color="#BE185D"
             />
 
             <TextInput
               style={styles.input}
               placeholder="Enter your email"
-              placeholderTextColor="#b4b4b4"
+              placeholderTextColor="#B9A5AF"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -135,21 +129,19 @@ export default function LoginScreen() {
             />
           </View>
 
-          <Text style={styles.label}>
-            Password
-          </Text>
+          <Text style={styles.label}>Password</Text>
 
           <View style={styles.inputContainer}>
             <Ionicons
               name="lock-closed-outline"
-              size={21}
+              size={20}
               color="#BE185D"
             />
 
             <TextInput
               style={styles.input}
               placeholder="Enter your password"
-              placeholderTextColor="#cccccc"
+              placeholderTextColor="#B9A5AF"
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -167,10 +159,9 @@ export default function LoginScreen() {
               }
               accessibilityRole="button"
               accessibilityLabel={
-                showPassword
-                  ? "Hide password"
-                  : "Show password"
+                showPassword ? "Hide password" : "Show password"
               }
+              disabled={loading}
             >
               <Ionicons
                 name={
@@ -178,55 +169,58 @@ export default function LoginScreen() {
                     ? "eye-off-outline"
                     : "eye-outline"
                 }
-                size={22}
-                color="#c90f5a"
+                size={21}
+                color="#BE185D"
               />
             </TouchableOpacity>
           </View>
 
           <TouchableOpacity
             style={[
-              styles.button,
+              styles.loginButton,
               loading && styles.disabledButton,
             ]}
             onPress={handleLogin}
             disabled={loading}
+            activeOpacity={0.85}
           >
             {loading ? (
               <View style={styles.loadingRow}>
-                <ActivityIndicator
-                  size="small"
-                  color="#FFFFFF"
-                />
-
-                <Text style={styles.buttonText}>
+                <ActivityIndicator size="small" color="#FFFFFF" />
+                <Text style={styles.loginButtonText}>
                   Logging in...
                 </Text>
               </View>
             ) : (
-              <Text style={styles.buttonText}>
-                Login
-              </Text>
+              <View style={styles.loadingRow}>
+                <Text style={styles.loginButtonText}>Login</Text>
+                <Ionicons
+                  name="arrow-forward"
+                  size={19}
+                  color="#FFFFFF"
+                />
+              </View>
             )}
           </TouchableOpacity>
 
           <View style={styles.registerContainer}>
             <Text style={styles.registerText}>
-              Don't have an account?{" "}
+              Don't have an account?
             </Text>
 
             <TouchableOpacity
-              onPress={() =>
-                navigation.navigate("Register")
-              }
+              onPress={() => navigation.navigate("Register")}
               disabled={loading}
+              activeOpacity={0.7}
             >
-              <Text style={styles.registerLink}>
-                Register
-              </Text>
+              <Text style={styles.registerLink}> Register</Text>
             </TouchableOpacity>
           </View>
         </View>
+
+        <Text style={styles.footer}>
+          Your learning community starts here.
+        </Text>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -241,63 +235,87 @@ const styles = StyleSheet.create({
   content: {
     flexGrow: 1,
     justifyContent: "center",
-    paddingHorizontal: 24,
-    paddingVertical: 40,
+    paddingHorizontal: 22,
+    paddingVertical: 35,
   },
 
   brandContainer: {
     alignItems: "center",
-    marginBottom: 32,
+    marginBottom: 24,
   },
 
   logo: {
-    width: 120,
-    height: 120,
-    marginBottom: 14,
+    width: 108,
+    height: 108,
+    marginBottom: 8,
   },
 
   title: {
-    fontSize: 36,
-    fontWeight: "bold",
+    fontSize: 34,
+    fontWeight: "800",
     color: "#831843",
-    textAlign: "center",
+    letterSpacing: 0.5,
   },
 
-  subtitle: {
-    fontSize: 16,
-    color: "#777777",
-    textAlign: "center",
-    marginTop: 6,
+  tagline: {
+    fontSize: 13,
+    color: "#A16C85",
+    marginTop: 5,
   },
 
-  formContainer: {
+  formCard: {
     width: "100%",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 22,
+    padding: 23,
+    shadowColor: "#831843",
+    shadowOffset: { width: 0, height: 5 },
+    shadowOpacity: 0.08,
+    shadowRadius: 14,
+    elevation: 4,
+  },
+
+  welcomeContainer: {
+    marginBottom: 25,
+  },
+
+  welcomeTitle: {
+    fontSize: 23,
+    fontWeight: "800",
+    color: "#831843",
+    marginBottom: 7,
+  },
+
+  welcomeSubtitle: {
+    fontSize: 13,
+    color: "#927C88",
+    lineHeight: 19,
   },
 
   label: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 13,
+    fontWeight: "700",
     color: "#831843",
-    marginBottom: 8,
+    marginBottom: 9,
   },
 
   inputContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#FFF8FB",
     borderWidth: 1,
     borderColor: "#FBCFE8",
-    borderRadius: 12,
+    borderRadius: 13,
     paddingHorizontal: 14,
-    marginBottom: 18,
-    minHeight: 54,
+    marginBottom: 19,
+    minHeight: 53,
   },
 
   input: {
     flex: 1,
-    paddingVertical: 14,
-    paddingHorizontal: 10,
-    fontSize: 15,
+    paddingVertical: 13,
+    paddingHorizontal: 11,
+    fontSize: 14,
     color: "#333333",
   },
 
@@ -305,28 +323,35 @@ const styles = StyleSheet.create({
     padding: 6,
   },
 
-  button: {
+  loginButton: {
     backgroundColor: "#BE185D",
-    padding: 16,
-    borderRadius: 12,
+    paddingVertical: 15,
+    borderRadius: 13,
     alignItems: "center",
-    marginTop: 6,
+    justifyContent: "center",
+    marginTop: 7,
+    shadowColor: "#BE185D",
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.2,
+    shadowRadius: 5,
+    elevation: 3,
   },
 
-  disabledButton: {
-    opacity: 0.6,
-  },
-
-  buttonText: {
+  loginButtonText: {
     color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 16,
+    fontWeight: "800",
+    fontSize: 15,
   },
 
   loadingRow: {
     flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
     gap: 10,
+  },
+
+  disabledButton: {
+    opacity: 0.6,
   },
 
   registerContainer: {
@@ -334,17 +359,24 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 24,
+    marginTop: 23,
   },
 
   registerText: {
-    fontSize: 14,
-    color: "#777777",
+    fontSize: 13,
+    color: "#927C88",
   },
 
   registerLink: {
-    fontSize: 14,
-    fontWeight: "bold",
+    fontSize: 13,
+    fontWeight: "800",
     color: "#BE185D",
+  },
+
+  footer: {
+    textAlign: "center",
+    color: "#B08A9D",
+    fontSize: 11,
+    marginTop: 24,
   },
 });

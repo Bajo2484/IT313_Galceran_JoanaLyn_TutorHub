@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 32,
     fontWeight: "bold",
-    color: "#6C3483",
+    color: "#dd46d0",
     textAlign: "center",
   },
   subtitle: {
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   button: {
-    backgroundColor: "#6C3483",
+    backgroundColor: "#9b0368",
     padding: 15,
     borderRadius: 10,
     alignItems: "center",
@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   loginText: {
-    color: "#6C3483",
+    color: "#d300b7",
     textAlign: "center",
     marginTop: 20,
     fontWeight: "600",

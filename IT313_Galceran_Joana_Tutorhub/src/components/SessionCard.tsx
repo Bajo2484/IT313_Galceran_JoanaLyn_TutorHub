@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
   },
 
   badge: {
-    backgroundColor: "#FCE7F3",
+    backgroundColor: "#e7e0e4",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 10,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   badgeText: {
     fontSize: 10,
     fontWeight: "bold",
-    color: "#BE185D",
+    color: "#e72475",
   },
 
   conflictBadge: {
@@ -231,7 +231,7 @@ const styles = StyleSheet.create({
   conflictBadgeText: {
     fontSize: 10,
     fontWeight: "bold",
-    color: "#92400E",
+    color: "#7e3d15",
   },
 
   favoriteButton: {
@@ -245,7 +245,7 @@ const styles = StyleSheet.create({
 
   heart: {
     fontSize: 28,
-    color: "#BE185D",
+    color: "#a11c54",
   },
 
   activeHeart: {

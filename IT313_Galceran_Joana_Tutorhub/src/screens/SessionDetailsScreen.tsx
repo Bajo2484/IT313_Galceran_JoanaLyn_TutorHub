@@ -1,3 +1,4 @@
+
 import * as Location from "expo-location";
 import { useQueryClient } from "@tanstack/react-query";
 import { distanceM } from "../utils/location";
@@ -41,12 +42,9 @@ export default function SessionDetailsScreen({
   const { sessionId } = route.params;
   const { session } = useAuth();
   const queryClient = useQueryClient();
+
   const [checkingIn, setCheckingIn] = useState(false);
-  
-
-  const [reminderId, setReminderId] =
-    useState<string | null>(null);
-
+  const [reminderId, setReminderId] = useState<string | null>(null);
   const [reminderBusy, setReminderBusy] = useState(false);
 
   const {
@@ -116,8 +114,7 @@ export default function SessionDetailsScreen({
         return;
       }
 
-      const permission =
-        await requestReminderPermission();
+      const permission = await requestReminderPermission();
 
       if (!permission.granted) {
         if (!permission.canAskAgain) {
@@ -159,82 +156,85 @@ export default function SessionDetailsScreen({
         "You will receive a notification in 10 seconds."
       );
     } catch (error) {
-  console.error("Reminder error:", error);
+      console.error("Reminder error:", error);
 
-  Alert.alert(
-    "Reminder Failed",
-    "Please try again."
-  );
-} finally {
+      Alert.alert(
+        "Reminder Failed",
+        "Please try again."
+      );
+    } finally {
       setReminderBusy(false);
     }
   }
 
   async function handleCheckIn() {
-  if (!booking || !tutoringSession || booking.checked_in) {
-    return;
-  }
-
-  try {
-    setCheckingIn(true);
-
-    const permission =
-      await Location.requestForegroundPermissionsAsync();
-
-    if (!permission.granted) {
-      Alert.alert(
-        "Permission Required",
-        "Please allow location access to check in."
-      );
+    if (!booking || !tutoringSession || booking.checked_in) {
       return;
     }
 
-    const location =
-      await Location.getCurrentPositionAsync({
-        accuracy: Location.Accuracy.High,
+    try {
+      setCheckingIn(true);
+
+      const permission =
+        await Location.requestForegroundPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Permission Required",
+          "Please allow location access to check in."
+        );
+        return;
+      }
+
+      const location =
+        await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High,
+        });
+
+      const distance = distanceM(
+        location.coords.latitude,
+        location.coords.longitude,
+        tutoringSession.lat,
+        tutoringSession.lng
+      );
+
+      if (!Number.isFinite(distance)) {
+        Alert.alert(
+          "Error",
+          "Session location is unavailable."
+        );
+        return;
+      }
+
+      if (distance > 200) {
+        Alert.alert(
+          "Too Far Away",
+          `You are approximately ${Math.round(distance)} meters away. You must be within 200 meters to check in.`
+        );
+        return;
+      }
+
+      await checkInBooking(booking.id);
+
+      await queryClient.invalidateQueries({
+        queryKey: ["myBookings", session?.user.id],
       });
 
-    const distance = distanceM(
-      location.coords.latitude,
-      location.coords.longitude,
-      tutoringSession.lat,
-      tutoringSession.lng
-    );
-
-    if (!Number.isFinite(distance)) {
-      Alert.alert("Error", "Session location is unavailable.");
-      return;
-    }
-
-    if (distance > 200) {
       Alert.alert(
-        "Too Far Away",
-        `You are approximately ${Math.round(distance)} meters away. You must be within 200 meters to check in.`
+        "Success",
+        "You have successfully checked in!"
       );
-      return;
+    } catch (error) {
+      console.error("Check-in error:", error);
+
+      Alert.alert(
+        "Check-in Failed",
+        "Please try again."
+      );
+    } finally {
+      setCheckingIn(false);
     }
-
-    await checkInBooking(booking.id);
-
-    await queryClient.invalidateQueries({
-      queryKey: ["myBookings", session?.user.id],
-    });
-
-    Alert.alert(
-      "Success",
-      "You have successfully checked in!"
-    );
-  } catch (error) {
-    console.error("Check-in error:", error);
-
-    Alert.alert(
-      "Check-in Failed",
-      "Please try again."
-    );
-  } finally {
-    setCheckingIn(false);
   }
-}
 
   function handleCancelBooking() {
     if (!booking) return;
@@ -289,10 +289,9 @@ export default function SessionDetailsScreen({
       <View style={styles.center}>
         <ActivityIndicator
           size="large"
-          color="#b11c5a"
+          color="#BE185D"
         />
-
-        <Text style={styles.description}>
+        <Text style={styles.loadingText}>
           Loading session details...
         </Text>
       </View>
@@ -302,8 +301,13 @@ export default function SessionDetailsScreen({
   if (isError || bookingsError || !tutoringSession) {
     return (
       <View style={styles.center}>
-        <Text style={styles.error}>
-          Unable to load session details.
+        <Text style={styles.errorTitle}>
+          Unable to Load Session
+        </Text>
+
+        <Text style={styles.errorDescription}>
+          Something went wrong while loading the session details.
+          Please try again.
         </Text>
 
         <TouchableOpacity
@@ -322,101 +326,208 @@ export default function SessionDetailsScreen({
   }
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.container}
+      showsVerticalScrollIndicator={false}
+    >
+      {/* Session Header */}
       <View
         style={[
           styles.banner,
           { backgroundColor: tutoringSession.color },
         ]}
       >
-        <Text style={styles.initial}>
-          {tutoringSession.subject.charAt(0).toUpperCase()}
+        <View style={styles.initialCircle}>
+          <Text style={styles.initial}>
+            {tutoringSession.subject.charAt(0).toUpperCase()}
+          </Text>
+        </View>
+
+        <Text style={styles.bannerCaption}>
+          TUTORHUB LEARNING SESSION
         </Text>
       </View>
 
-      <Text style={styles.subject}>
-        {tutoringSession.subject}
-      </Text>
-
-      <Text style={styles.category}>
-        {tutoringSession.category} · {tutoringSession.seats} seats
-      </Text>
-
-      <Text style={styles.description}>
-        {tutoringSession.description}
-      </Text>
-
-      <View style={styles.card}>
-        <Text style={styles.label}>Tutor</Text>
-
-        <Text style={styles.value}>
-          {tutoringSession.tutor}
+      {/* Subject Information */}
+      <View style={styles.headingSection}>
+        <Text style={styles.subject}>
+          {tutoringSession.subject}
         </Text>
 
-        <Text style={styles.label}>Day</Text>
+        <View style={styles.categoryRow}>
+          <View style={styles.categoryBadge}>
+            <Text style={styles.categoryText}>
+              {tutoringSession.category}
+            </Text>
+          </View>
 
-        <Text style={styles.value}>
-          {tutoringSession.day}
+          <Text style={styles.seatsText}>
+            {tutoringSession.seats} seats available
+          </Text>
+        </View>
+      </View>
+
+      {/* Description */}
+      <View style={styles.descriptionCard}>
+        <Text style={styles.sectionTitle}>
+          About This Session
         </Text>
 
-        <Text style={styles.label}>Time</Text>
-
-        <Text style={styles.value}>
-          {tutoringSession.start_time} - {tutoringSession.end_time}
-        </Text>
-
-        <Text style={styles.label}>Room</Text>
-
-        <Text style={styles.value}>
-          {tutoringSession.room}
+        <Text style={styles.description}>
+          {tutoringSession.description}
         </Text>
       </View>
 
+      {/* Session Details */}
+      <View style={styles.detailsCard}>
+        <Text style={styles.sectionTitle}>
+          Session Information
+        </Text>
+
+        <View style={styles.infoRow}>
+          <View style={styles.infoIcon}>
+            <Text style={styles.infoIconText}>T</Text>
+          </View>
+
+          <View style={styles.infoContent}>
+            <Text style={styles.label}>Tutor</Text>
+            <Text style={styles.value}>
+              {tutoringSession.tutor}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.infoDivider} />
+
+        <View style={styles.infoRow}>
+          <View style={styles.infoIcon}>
+            <Text style={styles.infoIconText}>D</Text>
+          </View>
+
+          <View style={styles.infoContent}>
+            <Text style={styles.label}>Day</Text>
+            <Text style={styles.value}>
+              {tutoringSession.day}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.infoDivider} />
+
+        <View style={styles.infoRow}>
+          <View style={styles.infoIcon}>
+            <Text style={styles.infoIconText}>H</Text>
+          </View>
+
+          <View style={styles.infoContent}>
+            <Text style={styles.label}>Time</Text>
+            <Text style={styles.value}>
+              {tutoringSession.start_time} -{" "}
+              {tutoringSession.end_time}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.infoDivider} />
+
+        <View style={styles.infoRow}>
+          <View style={styles.infoIcon}>
+            <Text style={styles.infoIconText}>R</Text>
+          </View>
+
+          <View style={styles.infoContent}>
+            <Text style={styles.label}>Room</Text>
+            <Text style={styles.value}>
+              {tutoringSession.room}
+            </Text>
+          </View>
+        </View>
+      </View>
+
+      {/* Booking Actions */}
       {booking ? (
-        <>
-          <Text style={styles.bookedStatus}>
-            {booking.checked_in
-              ? "Checked In"
-              : "You booked this session."}
+        <View style={styles.bookingCard}>
+          <Text style={styles.sectionTitle}>
+            Your Booking
           </Text>
 
-{!booking.checked_in && (
-  <TouchableOpacity
-    style={[
-      styles.reminderButton,
-      styles.primaryButton,
-      checkingIn && styles.disabled,
-    ]}
-    onPress={handleCheckIn}
-    disabled={
-      checkingIn ||
-      reminderBusy ||
-      cancelMutation.isPending
-    }
-  >
-    <Text style={styles.buttonText}>
-      {checkingIn ? "Checking in..." : "Check In"}
-    </Text>
-  </TouchableOpacity>
-)}
+          <View
+            style={[
+              styles.statusBadge,
+              booking.checked_in
+                ? styles.checkedInBadge
+                : styles.bookedBadge,
+            ]}
+          >
+            <Text
+              style={[
+                styles.statusText,
+                booking.checked_in
+                  ? styles.checkedInText
+                  : styles.bookedText,
+              ]}
+            >
+              {booking.checked_in
+                ? "✓  Checked In"
+                : "✓  Booking Confirmed"}
+            </Text>
+          </View>
+
+          <Text style={styles.bookingDescription}>
+            {booking.checked_in
+              ? "You have successfully checked in for this session."
+              : "Your booking is confirmed. You can check in when you are near the session location."}
+          </Text>
+
+          {!booking.checked_in && (
+            <TouchableOpacity
+              style={[
+                styles.primaryButton,
+                styles.actionSpacing,
+                (checkingIn ||
+                  reminderBusy ||
+                  cancelMutation.isPending) &&
+                  styles.disabled,
+              ]}
+              onPress={handleCheckIn}
+              disabled={
+                checkingIn ||
+                reminderBusy ||
+                cancelMutation.isPending
+              }
+            >
+              {checkingIn ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.buttonText}>
+                  Check In
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             style={[
               styles.reminderButton,
-              reminderBusy && styles.disabled,
+              styles.actionSpacing,
+              (reminderBusy || cancelMutation.isPending) &&
+                styles.disabled,
             ]}
             onPress={handleReminder}
             disabled={
               reminderBusy || cancelMutation.isPending
             }
           >
-            <Text style={styles.reminderText}>
-              {reminderBusy
-                ? "Please wait..."
-                : reminderId
-                ? "Cancel Reminder"
-                : "Remind Me"}
-            </Text>
+            {reminderBusy ? (
+              <ActivityIndicator color="#831843" />
+            ) : (
+              <Text style={styles.reminderText}>
+                {reminderId
+                  ? "Cancel Reminder"
+                  : "Set Session Reminder"}
+              </Text>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
@@ -435,87 +546,197 @@ export default function SessionDetailsScreen({
                 : "Cancel Booking"}
             </Text>
           </TouchableOpacity>
-        </>
+        </View>
       ) : (
-        <TouchableOpacity
-          style={styles.primaryButton}
-          onPress={() =>
-            navigation.navigate("Booking", {
-              sessionId: tutoringSession.id,
-            })
-          }
-        >
-          <Text style={styles.buttonText}>
-            Book Session
+        <View style={styles.bookingCard}>
+          <Text style={styles.sectionTitle}>
+            Ready to Join?
           </Text>
-        </TouchableOpacity>
+
+          <Text style={styles.bookingDescription}>
+            Book this tutoring session to reserve your place.
+          </Text>
+
+          <TouchableOpacity
+            style={styles.primaryButton}
+            onPress={() =>
+              navigation.navigate("Booking", {
+                sessionId: tutoringSession.id,
+              })
+            }
+          >
+            <Text style={styles.buttonText}>
+              Book This Session
+            </Text>
+          </TouchableOpacity>
+        </View>
       )}
+
+      <Text style={styles.footerText}>
+        Learn better with TutorHub.
+      </Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    backgroundColor: "#FDF2F8",
+  },
+
   container: {
     flexGrow: 1,
-    backgroundColor: "#FDF2F8",
-    padding: 16,
+    padding: 20,
+    paddingBottom: 32,
   },
 
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    padding: 24,
-    backgroundColor: "#ffe6f4",
+    padding: 28,
+    backgroundColor: "#FDF2F8",
+  },
+
+  loadingText: {
+    color: "#831843",
+    fontSize: 14,
+    marginTop: 14,
+    fontWeight: "500",
   },
 
   banner: {
-    height: 110,
-    borderRadius: 14,
+    height: 165,
+    borderRadius: 22,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 22,
+    overflow: "hidden",
+  },
+
+  initialCircle: {
+    width: 82,
+    height: 82,
+    borderRadius: 41,
+    backgroundColor: "rgba(255,255,255,0.25)",
+    borderWidth: 2,
+    borderColor: "rgba(255,255,255,0.65)",
+    justifyContent: "center",
+    alignItems: "center",
   },
 
   initial: {
-    fontSize: 48,
+    fontSize: 42,
     color: "#FFFFFF",
     fontWeight: "bold",
   },
 
-  subject: {
-    fontSize: 24,
+  bannerCaption: {
+    color: "#FFFFFF",
+    fontSize: 10,
     fontWeight: "bold",
-    color: "#ac155181",
-    marginBottom: 6,
+    letterSpacing: 2,
+    marginTop: 12,
   },
 
-  category: {
-    fontSize: 13,
-    color: "#9D174D",
+  headingSection: {
+    marginBottom: 20,
+  },
+
+  subject: {
+    fontSize: 27,
+    fontWeight: "bold",
+    color: "#831843",
     marginBottom: 12,
+  },
+
+  categoryRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 10,
+  },
+
+  categoryBadge: {
+    backgroundColor: "#FCE7F3",
+    paddingHorizontal: 13,
+    paddingVertical: 7,
+    borderRadius: 20,
+  },
+
+  categoryText: {
+    color: "#BE185D",
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+
+  seatsText: {
+    color: "#9D174D",
+    fontSize: 13,
+  },
+
+  descriptionCard: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#FBCFE8",
+    marginBottom: 16,
+  },
+
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "bold",
+    color: "#831843",
+    marginBottom: 16,
   },
 
   description: {
     fontSize: 14,
-    color: "#444444",
-    lineHeight: 21,
-    marginBottom: 16,
+    color: "#6B5561",
+    lineHeight: 23,
   },
 
-  card: {
+  detailsCard: {
     backgroundColor: "#FFFFFF",
-    padding: 16,
-    borderRadius: 12,
+    padding: 18,
+    borderRadius: 18,
     borderWidth: 1,
     borderColor: "#FBCFE8",
     marginBottom: 16,
     elevation: 2,
   },
 
+  infoRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 5,
+  },
+
+  infoIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 13,
+    backgroundColor: "#FCE7F3",
+    justifyContent: "center",
+    alignItems: "center",
+    marginRight: 13,
+  },
+
+  infoIconText: {
+    color: "#BE185D",
+    fontSize: 17,
+    fontWeight: "bold",
+  },
+
+  infoContent: {
+    flex: 1,
+  },
+
   label: {
     fontSize: 12,
-    color: "#777777",
+    color: "#9CA3AF",
     marginBottom: 4,
   },
 
@@ -523,14 +744,67 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: "#831843",
+  },
+
+  infoDivider: {
+    height: 1,
+    backgroundColor: "#FCE7F3",
+    marginVertical: 10,
+  },
+
+  bookingCard: {
+    backgroundColor: "#FFFFFF",
+    padding: 18,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: "#FBCFE8",
+    marginBottom: 16,
+    elevation: 2,
+  },
+
+  statusBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 20,
     marginBottom: 12,
+  },
+
+  bookedBadge: {
+    backgroundColor: "#FCE7F3",
+  },
+
+  checkedInBadge: {
+    backgroundColor: "#DCFCE7",
+  },
+
+  statusText: {
+    fontSize: 12,
+    fontWeight: "bold",
+  },
+
+  bookedText: {
+    color: "#BE185D",
+  },
+
+  checkedInText: {
+    color: "#15803D",
+  },
+
+  bookingDescription: {
+    color: "#6B5561",
+    fontSize: 13,
+    lineHeight: 21,
+    marginBottom: 16,
   },
 
   primaryButton: {
     backgroundColor: "#BE185D",
-    padding: 15,
-    borderRadius: 10,
+    padding: 16,
+    borderRadius: 13,
     alignItems: "center",
+    justifyContent: "center",
+    minHeight: 52,
   },
 
   buttonText: {
@@ -539,50 +813,66 @@ const styles = StyleSheet.create({
     fontSize: 15,
   },
 
-  bookedStatus: {
-    color: "#16A34A",
-    fontWeight: "bold",
-    fontSize: 14,
-    textAlign: "center",
-    marginBottom: 14,
+  actionSpacing: {
+    marginBottom: 12,
   },
 
   reminderButton: {
-    backgroundColor: "#FBCFE8",
-    padding: 14,
-    borderRadius: 10,
+    backgroundColor: "#FCE7F3",
+    padding: 15,
+    borderRadius: 13,
     alignItems: "center",
-    marginBottom: 12,
+    justifyContent: "center",
+    minHeight: 50,
   },
 
   reminderText: {
     color: "#831843",
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "bold",
   },
 
   cancelButton: {
     borderWidth: 1,
-    borderColor: "#DC2626",
-    borderRadius: 10,
-    padding: 14,
+    borderColor: "#FECACA",
+    borderRadius: 13,
+    padding: 15,
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    justifyContent: "center",
+    backgroundColor: "#FFF7F7",
+    minHeight: 50,
   },
 
   cancelText: {
     color: "#DC2626",
     fontWeight: "bold",
-    fontSize: 15,
+    fontSize: 14,
   },
 
   disabled: {
     opacity: 0.5,
   },
 
-  error: {
-    color: "#DC2626",
+  errorTitle: {
+    color: "#831843",
+    fontSize: 20,
     fontWeight: "bold",
-    marginBottom: 16,
+    marginBottom: 8,
+  },
+
+  errorDescription: {
+    color: "#6B5561",
+    fontSize: 14,
+    textAlign: "center",
+    lineHeight: 21,
+    marginBottom: 20,
+  },
+
+  footerText: {
+    color: "#BE185D",
+    textAlign: "center",
+    fontSize: 12,
+    fontWeight: "500",
+    marginTop: 8,
   },
 });

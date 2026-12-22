@@ -26,7 +26,7 @@ export default function FormField({
 
       <TextInput
         {...inputProps}
-        placeholderTextColor="#999999"
+        placeholderTextColor="#949494"
         accessibilityLabel={label}
         style={[
           styles.input,
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#831843",
+    color: "#700c34",
     marginBottom: 8,
   },
 
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 12,
     fontSize: 14,
-    color: "#333333",
+    color: "#3b3b3b",
   },
 
   inputError: {

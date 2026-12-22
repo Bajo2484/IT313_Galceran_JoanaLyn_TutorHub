@@ -230,7 +230,7 @@ export default function SessionsScreen() {
         <ActivityIndicator
         testID="sessions-loading"
           size="large"
-          color="#BE185D"
+          color="#f30a6b"
           style={styles.loader}
         />
 

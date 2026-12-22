@@ -380,7 +380,7 @@ export default function BookingScreen({ route }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#FDF2F8",
+    backgroundColor: "#faa5d4",
   },
 
   content: {

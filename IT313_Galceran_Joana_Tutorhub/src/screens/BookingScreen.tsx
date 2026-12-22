@@ -184,7 +184,7 @@ export default function BookingScreen({ route }: Props) {
       <View style={styles.center}>
         <ActivityIndicator
           size="large"
-          color="#BE185D"
+          color="#f70c6e"
         />
 
         <Text style={styles.loadingText}>

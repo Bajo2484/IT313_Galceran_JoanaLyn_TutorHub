@@ -77,12 +77,9 @@ function SessionCard({
             {session.start_time}
           </Text>
 
-          <Text
-            style={styles.description}
-            numberOfLines={2}
-          >
-            {session.description}
-          </Text>
+         <Text style={styles.description}>
+  {session.description}
+</Text>
         </View>
       </Pressable>
 
@@ -180,9 +177,9 @@ const styles = StyleSheet.create({
   },
 
   content: {
-    flex: 1,
-  },
-
+  flex: 1,
+  flexShrink: 1,
+},
   titleRow: {
     flexDirection: "row",
     flexWrap: "wrap",

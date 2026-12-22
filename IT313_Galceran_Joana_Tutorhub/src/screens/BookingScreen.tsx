@@ -392,7 +392,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#FDF2F8",
+    backgroundColor: "#facbe5",
     padding: 20,
   },
 
@@ -404,7 +404,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 24,
     fontWeight: "bold",
-    color: "#831843",
+    color: "#811d45",
     marginBottom: 8,
   },
 
@@ -433,7 +433,7 @@ const styles = StyleSheet.create({
   sessionTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#831843",
+    color: "#a1325f",
     marginVertical: 6,
   },
 
@@ -446,7 +446,7 @@ const styles = StyleSheet.create({
   conflictBox: {
     backgroundColor: "#FEF3C7",
     borderWidth: 1,
-    borderColor: "#F59E0B",
+    borderColor: "#fab845",
     borderRadius: 12,
     padding: 14,
     marginBottom: 20,

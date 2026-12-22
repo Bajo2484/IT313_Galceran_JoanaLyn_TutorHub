@@ -1,3 +1,4 @@
+
 import { useMemo } from "react";
 import {
   ActivityIndicator,
@@ -39,25 +40,11 @@ type NavigationProp =
   NativeStackNavigationProp<RootStackParamList>;
 
 export default function SessionsScreen() {
-  const search = useFilterStore(
-    (state) => state.search
-  );
-
-  const category = useFilterStore(
-    (state) => state.category
-  );
-
-  const setSearch = useFilterStore(
-    (state) => state.setSearch
-  );
-
-  const setCategory = useFilterStore(
-    (state) => state.setCategory
-  );
-
-  const clearFilters = useFilterStore(
-    (state) => state.clearFilters
-  );
+  const search = useFilterStore((state) => state.search);
+  const category = useFilterStore((state) => state.category);
+  const setSearch = useFilterStore((state) => state.setSearch);
+  const setCategory = useFilterStore((state) => state.setCategory);
+  const clearFilters = useFilterStore((state) => state.clearFilters);
 
   const navigation = useNavigation<NavigationProp>();
   const { session } = useAuth();
@@ -101,42 +88,32 @@ export default function SessionsScreen() {
   );
 
   const bookedSessions = useMemo(
-    () =>
-      sessions.filter((item) =>
-        bookedIds.has(item.id)
-      ),
+    () => sessions.filter((item) => bookedIds.has(item.id)),
     [sessions, bookedIds]
   );
 
-  const conflictIds = useMemo(() => {
-    return new Set(
-      sessions
-        .filter(
-          (item) =>
-            hasConflict(item, bookedSessions) !== null
-        )
-        .map((item) => item.id)
-    );
-  }, [sessions, bookedSessions]);
+  const conflictIds = useMemo(
+    () =>
+      new Set(
+        sessions
+          .filter(
+            (item) => hasConflict(item, bookedSessions) !== null
+          )
+          .map((item) => item.id)
+      ),
+    [sessions, bookedSessions]
+  );
 
   const filteredSessions = useMemo(() => {
     if (category === "Favorites") {
-      const favoriteSessions = sessions.filter(
-        (item) => favoriteIds.has(item.id)
+      const favoriteSessions = sessions.filter((item) =>
+        favoriteIds.has(item.id)
       );
 
-      return filterSessions(
-        favoriteSessions,
-        search,
-        "All"
-      );
+      return filterSessions(favoriteSessions, search, "All");
     }
 
-    return filterSessions(
-      sessions,
-      search,
-      category
-    );
+    return filterSessions(sessions, search, category);
   }, [sessions, search, category, favoriteIds]);
 
   async function handleRefresh() {
@@ -172,106 +149,144 @@ export default function SessionsScreen() {
     );
   }
 
+  const isRefreshing =
+    isRefetching || bookingsRefetching || favoritesRefetching;
+
   return (
     <View style={styles.container}>
+      {/* Search Section */}
       <View style={styles.searchRow}>
+        <Text style={styles.searchIcon}>⌕</Text>
+
         <TextInput
           style={styles.search}
           placeholder="Search subject or tutor..."
-          placeholderTextColor="#999999"
+          placeholderTextColor="#B09AA5"
           value={search}
           onChangeText={setSearch}
           autoCapitalize="none"
           autoCorrect={false}
+          returnKeyType="search"
         />
 
+        {search.length > 0 && (
+          <TouchableOpacity
+            onPress={() => setSearch("")}
+            style={styles.clearSearch}
+          >
+            <Text style={styles.clearSearchText}>×</Text>
+          </TouchableOpacity>
+        )}
+
         {(search !== "" || category !== "All") && (
-          <TouchableOpacity onPress={handleClear}>
-            <Text style={styles.clearText}>
-              Clear
-            </Text>
+          <TouchableOpacity
+            onPress={handleClear}
+            style={styles.clearButton}
+          >
+            <Text style={styles.clearText}>Clear</Text>
           </TouchableOpacity>
         )}
       </View>
 
+      {/* Category Filters */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={styles.chipsScroll}
         contentContainerStyle={styles.chipsContainer}
       >
-        {categories.map((item) => (
-          <TouchableOpacity
-            key={item}
-            onPress={() => setCategory(item)}
-            style={[
-              styles.chip,
-              category === item && styles.activeChip,
-            ]}
-          >
-            <Text
+        {categories.map((item) => {
+          const isActive = category === item;
+
+          return (
+            <TouchableOpacity
+              key={item}
+              onPress={() => setCategory(item)}
+              activeOpacity={0.75}
               style={[
-                styles.chipText,
-                category === item &&
-                  styles.activeChipText,
+                styles.chip,
+                isActive && styles.activeChip,
               ]}
             >
-              {item === "Favorites"
-                ? "♥ Favorites"
-                : item}
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.chipText,
+                  isActive && styles.activeChipText,
+                ]}
+              >
+                {item === "Favorites" ? "♥ Favorites" : item}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
       </ScrollView>
 
-      {isLoading ||
-      bookingsLoading ||
-      favoritesLoading ? (
-        <ActivityIndicator
-        testID="sessions-loading"
-          size="large"
-          color="#f30a6b"
-          style={styles.loader}
-        />
+      {/* Loading State */}
+      {isLoading || bookingsLoading || favoritesLoading ? (
+        <View style={styles.stateContainer}>
+          <ActivityIndicator
+            testID="sessions-loading"
+            size="large"
+            color="#BE185D"
+          />
+          <Text style={styles.stateSubtitle}>
+            Loading tutoring sessions...
+          </Text>
+        </View>
+      ) : isError || bookingsError || favoritesError ? (
+        /* Error State */
+        <View style={styles.stateContainer}>
+          <View style={styles.stateIcon}>
+            <Text style={styles.stateIconText}>!</Text>
+          </View>
 
-
-      ) : isError ||
-        bookingsError ||
-        favoritesError ? (
-        <View style={styles.messageContainer}>
-          <Text style={styles.error}>
-            Failed to load your tutoring sessions.
+          <Text style={styles.stateTitle}>
+            Something went wrong
           </Text>
 
-          <Text style={styles.empty}>
-            Check your internet connection and try again.
+          <Text style={styles.stateSubtitle}>
+            Failed to load your tutoring sessions. Check your
+            internet connection and try again.
           </Text>
 
           <TouchableOpacity
-            style={styles.button}
+            style={styles.retryButton}
             onPress={handleRefresh}
+            activeOpacity={0.8}
           >
-            <Text style={styles.buttonText}>
+            <Text style={styles.retryButtonText}>
               Try Again
             </Text>
           </TouchableOpacity>
         </View>
       ) : (
+        /* Sessions List */
         <FlatList
           data={filteredSessions}
           keyExtractor={(item) => item.id.toString()}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.listContent}
           ListHeaderComponent={
-            <Text style={styles.sessionCount}>
-              {filteredSessions.length}{" "}
-              {filteredSessions.length === 1
-                ? "session"
-                : "sessions"}{" "}
-              {category === "Favorites"
-                ? "in favorites"
-                : "available"}
-            </Text>
+            <View style={styles.listHeader}>
+              <View>
+                <Text style={styles.sectionTitle}>
+                  {category === "Favorites"
+                    ? "My Favorites"
+                    : "Available Sessions"}
+                </Text>
+
+                <Text style={styles.sectionSubtitle}>
+                  Find a tutoring session that suits you.
+                </Text>
+              </View>
+
+              <View style={styles.countBadge}>
+                <Text style={styles.countNumber}>
+                  {filteredSessions.length}
+                </Text>
+              </View>
+            </View>
           }
           renderItem={({ item }) => (
             <SessionCard
@@ -281,8 +296,7 @@ export default function SessionsScreen() {
               favorite={favoriteIds.has(item.id)}
               favoritePending={
                 favoriteMutation.isPending &&
-                favoriteMutation.variables?.sessionId ===
-                  item.id
+                favoriteMutation.variables?.sessionId === item.id
               }
               onToggleFavorite={() =>
                 handleToggleFavorite(item.id)
@@ -296,25 +310,42 @@ export default function SessionsScreen() {
           )}
           refreshControl={
             <RefreshControl
-              refreshing={
-                isRefetching ||
-                bookingsRefetching ||
-                favoritesRefetching
-              }
+              refreshing={isRefreshing}
               onRefresh={handleRefresh}
               tintColor="#BE185D"
               colors={["#BE185D"]}
             />
           }
           ListEmptyComponent={
-            <Text style={styles.empty}>
-              {category === "Favorites" &&
-              search.trim() === ""
-                ? "You have no favorite sessions yet."
-                : "No sessions match your search."}
-            </Text>
+            <View style={styles.emptyContainer}>
+              <Text style={styles.emptyIcon}>
+                {category === "Favorites" ? "♥" : "⌕"}
+              </Text>
+
+              <Text style={styles.emptyTitle}>
+                {category === "Favorites" && search.trim() === ""
+                  ? "No Favorites Yet"
+                  : "No Sessions Found"}
+              </Text>
+
+              <Text style={styles.emptyDescription}>
+                {category === "Favorites" && search.trim() === ""
+                  ? "Save your favorite tutoring sessions and they will appear here."
+                  : "Try searching another subject or choosing a different category."}
+              </Text>
+
+              {(search !== "" || category !== "All") && (
+                <TouchableOpacity
+                  onPress={handleClear}
+                  style={styles.emptyClearButton}
+                >
+                  <Text style={styles.emptyClearText}>
+                    Clear Filters
+                  </Text>
+                </TouchableOpacity>
+              )}
+            </View>
           }
-          contentContainerStyle={styles.listContent}
         />
       )}
     </View>
@@ -332,45 +363,68 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     marginHorizontal: 16,
-    marginBottom: 12,
+    marginBottom: 8,
     backgroundColor: "#FFFFFF",
     borderWidth: 1,
     borderColor: "#FBCFE8",
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    minHeight: 49,
+  },
+
+  searchIcon: {
+    fontSize: 25,
+    color: "#BE185D",
+    marginRight: 9,
   },
 
   search: {
     flex: 1,
     paddingVertical: 12,
     fontSize: 14,
-    color: "#333333",
+    color: "#831843",
+  },
+
+  clearSearch: {
+    paddingHorizontal: 6,
+  },
+
+  clearSearchText: {
+    color: "#9D174D",
+    fontSize: 22,
+    fontWeight: "500",
+  },
+
+  clearButton: {
+    borderLeftWidth: 1,
+    borderLeftColor: "#FBCFE8",
+    paddingLeft: 10,
+    marginLeft: 5,
   },
 
   clearText: {
-    color: "#f31571",
-    fontSize: 13,
-    fontWeight: "bold",
-    paddingLeft: 8,
+    color: "#BE185D",
+    fontSize: 12,
+    fontWeight: "700",
   },
 
   chipsScroll: {
     flexGrow: 0,
-    marginBottom: 8,
+    marginBottom: 12,
   },
 
   chipsContainer: {
     paddingHorizontal: 16,
-    gap: 7,
+    gap: 8,
   },
 
   chip: {
     backgroundColor: "#FFFFFF",
     borderColor: "#FBCFE8",
     borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 22,
   },
 
   activeChip: {
@@ -388,52 +442,141 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
   },
 
-  sessionCount: {
-    color: "#8d8888",
-    fontSize: 12,
-    marginHorizontal: 16,
-    marginTop: 4,
-    marginBottom: 6,
-  },
-
   listContent: {
-    paddingBottom: 16,
+    paddingBottom: 24,
+    flexGrow: 1,
   },
 
-  button: {
-    backgroundColor: "#e40260",
+  listHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginHorizontal: 16,
-    marginTop: 16,
-    padding: 13,
-    borderRadius: 10,
+    marginTop: 5,
+    marginBottom: 13,
+  },
+
+  sectionTitle: {
+    color: "#831843",
+    fontSize: 19,
+    fontWeight: "800",
+  },
+
+  sectionSubtitle: {
+    color: "#A17B8C",
+    fontSize: 12,
+    marginTop: 4,
+  },
+
+  countBadge: {
+    minWidth: 38,
+    height: 38,
+    paddingHorizontal: 8,
+    borderRadius: 12,
+    backgroundColor: "#FCE7F3",
+    borderWidth: 1,
+    borderColor: "#FBCFE8",
+    justifyContent: "center",
     alignItems: "center",
   },
 
-  buttonText: {
-    color: "#FFFFFF",
-    fontWeight: "bold",
-    fontSize: 15,
-  },
-
-  empty: {
-    textAlign: "center",
-    marginTop: 20,
-    marginHorizontal: 20,
-    color: "#949393",
+  countNumber: {
+    color: "#BE185D",
     fontSize: 14,
+    fontWeight: "800",
   },
 
-  loader: {
-    marginTop: 40,
+  stateContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 30,
+    paddingBottom: 50,
   },
 
-  messageContainer: {
+  stateIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: "#FCE7F3",
+    justifyContent: "center",
+    alignItems: "center",
+    marginBottom: 14,
+  },
+
+  stateIconText: {
+    color: "#BE185D",
+    fontSize: 24,
+    fontWeight: "800",
+  },
+
+  stateTitle: {
+    color: "#831843",
+    fontSize: 18,
+    fontWeight: "800",
+    marginBottom: 8,
+  },
+
+  stateSubtitle: {
+    color: "#A17B8C",
+    fontSize: 13,
+    textAlign: "center",
+    lineHeight: 20,
+    marginTop: 12,
+  },
+
+  retryButton: {
+    backgroundColor: "#BE185D",
+    paddingHorizontal: 28,
+    paddingVertical: 12,
+    borderRadius: 12,
     marginTop: 20,
   },
 
-  error: {
+  retryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+
+  emptyContainer: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 30,
+    paddingTop: 65,
+  },
+
+  emptyIcon: {
+    color: "#BE185D",
+    fontSize: 35,
+    marginBottom: 12,
+  },
+
+  emptyTitle: {
+    color: "#831843",
+    fontSize: 17,
+    fontWeight: "800",
+    marginBottom: 8,
+  },
+
+  emptyDescription: {
+    color: "#A17B8C",
+    fontSize: 13,
     textAlign: "center",
-    color: "#ff0202",
-    fontWeight: "bold",
+    lineHeight: 20,
+  },
+
+  emptyClearButton: {
+    backgroundColor: "#BE185D",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 10,
+    marginTop: 18,
+  },
+
+  emptyClearText: {
+    color: "#FFFFFF",
+    fontSize: 12,
+    fontWeight: "700",
   },
 });

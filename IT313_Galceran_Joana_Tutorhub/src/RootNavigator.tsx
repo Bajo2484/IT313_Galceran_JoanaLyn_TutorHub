@@ -51,7 +51,7 @@ export default function RootNavigator() {
       <Stack.Navigator
         screenOptions={{
           headerStyle: {
-            backgroundColor: "#BE185D",
+            backgroundColor: "#ee0063",
           },
 
           headerTintColor: "#FFFFFF",

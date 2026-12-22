@@ -1,5 +1,7 @@
+
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import SessionsScreen from "./screens/SessionsScreen";
 import MyBookingsScreen from "./screens/MyBookingsScreen";
@@ -18,6 +20,7 @@ const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabs() {
   const { session } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const { data: bookings = [] } = useMyBookings(
     session?.user.id
@@ -39,18 +42,21 @@ export default function MainTabs() {
         },
 
         tabBarActiveTintColor: "#BE185D",
-
         tabBarInactiveTintColor: "#888888",
 
         tabBarStyle: {
           backgroundColor: "#FFFFFF",
           borderTopColor: "#FBCFE8",
-          paddingTop: 5,
+          borderTopWidth: 1,
+          height: 64 + insets.bottom,
+          paddingTop: 8,
+          paddingBottom: Math.max(insets.bottom, 8),
         },
 
         tabBarLabelStyle: {
           fontSize: 11,
           fontWeight: "600",
+          marginBottom: 2,
         },
 
         tabBarBadgeStyle: {
@@ -67,7 +73,6 @@ export default function MainTabs() {
         options={{
           title: "TutorHub",
           tabBarLabel: "Sessions",
-
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={focused ? "people" : "people-outline"}
@@ -84,19 +89,11 @@ export default function MainTabs() {
         options={{
           title: "My Bookings",
           tabBarLabel: "My Bookings",
-
           tabBarBadge:
-            bookingCount > 0
-              ? bookingCount
-              : undefined,
-
+            bookingCount > 0 ? bookingCount : undefined,
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
-              name={
-                focused
-                  ? "calendar"
-                  : "calendar-outline"
-              }
+              name={focused ? "calendar" : "calendar-outline"}
               size={size}
               color={color}
             />
@@ -110,7 +107,6 @@ export default function MainTabs() {
         options={{
           title: "My Profile",
           tabBarLabel: "Profile",
-
           tabBarIcon: ({ focused, color, size }) => (
             <Ionicons
               name={

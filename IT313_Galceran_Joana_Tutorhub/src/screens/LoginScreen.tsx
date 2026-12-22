@@ -123,7 +123,7 @@ export default function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Enter your email"
-              placeholderTextColor="#999999"
+              placeholderTextColor="#b4b4b4"
               value={email}
               onChangeText={setEmail}
               keyboardType="email-address"
@@ -149,7 +149,7 @@ export default function LoginScreen() {
             <TextInput
               style={styles.input}
               placeholder="Enter your password"
-              placeholderTextColor="#999999"
+              placeholderTextColor="#cccccc"
               value={password}
               onChangeText={setPassword}
               secureTextEntry={!showPassword}
@@ -179,7 +179,7 @@ export default function LoginScreen() {
                     : "eye-outline"
                 }
                 size={22}
-                color="#9D174D"
+                color="#c90f5a"
               />
             </TouchableOpacity>
           </View>
